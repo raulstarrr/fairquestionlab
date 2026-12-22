@@ -11,7 +11,7 @@ html,body{margin:0}
 body{background:var(--paper) var(--grain);color:var(--ink);font:18px/1.55 "Atkinson Hyperlegible Next",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 img{display:block;max-width:100%}
 a{color:inherit}
-:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+:focus,:focus-visible{outline:none}
 h1,h2,h3,.big{font-family:"The Bold Font",sans-serif;font-weight:400;letter-spacing:.01em;line-height:.95;margin:0}
 .skip{position:absolute;left:12px;top:-60px;z-index:50;background:var(--ink);color:var(--cream);padding:10px 14px;border-radius:8px}
 .skip:focus{top:12px}
@@ -81,8 +81,8 @@ section h2{font-size:clamp(40px,5vw,72px)}
 .mini::before,.bigpin::before{content:"";position:absolute;top:-5%;left:50%;width:14%;aspect-ratio:1;margin-left:-7%;border-radius:50%;background:#d6452f;box-shadow:0 2px 2px rgba(0,0,0,.35);z-index:2}
 /* hover: lift in place (grows inward from its outer edges, never past the cork), straighten to a slight unpinned tilt, deeper shadow; the rest dim */
 .mini{transform-origin:var(--ox,50%) var(--oy,50%);transition:transform .28s cubic-bezier(.2,.9,.3,1.2),box-shadow .28s,filter .25s}
-.mini:hover,.mini:focus-visible{transform:scale(var(--hs,1.25)) rotate(calc(var(--r)*-1 + 1.2deg));box-shadow:0 14px 16px -8px rgba(0,0,0,.55),0 3px 5px rgba(0,0,0,.2);z-index:4;outline:none}
-.mini:focus-visible{box-shadow:0 0 0 2px #fff8e8,0 0 0 4px #5B3DB8,0 14px 16px -8px rgba(0,0,0,.55)}
+.mini:focus-visible{transform:scale(var(--hs,1.25));z-index:4}
+.mini:hover{transform:scale(var(--hs,1.25)) rotate(calc(var(--r)*-1 + 1.2deg));box-shadow:0 14px 16px -8px rgba(0,0,0,.55),0 3px 5px rgba(0,0,0,.2);z-index:4;outline:none}
 /* the grown card must not catch the pointer outside its resting spot, or it hides the neighbour it overlaps (owner, 10 Nov:
    Everest only reacted at one corner): while hovered, only an ::after undoing the hover transform (= the resting footprint) is hit */
 @media (hover:hover){
@@ -260,23 +260,26 @@ html:not(.js) .screen,html:not(.js) .yt,html:not(.js) .nowplaying{animation:none
 
 /* ---------- 5b. Topic map: red string between Shorts that share science ---------- */
 #map{padding:100px 0 110px;background:var(--paper) var(--grain)}
-.tlist{display:none}
 .tframe{margin-top:36px;padding:18px;background:#8a5a2e;box-shadow:inset 0 0 0 4px #6e4522,0 18px 30px -18px rgba(0,0,0,.6)}
-.tmap{position:relative;background:var(--corkbg);box-shadow:inset 0 0 40px rgba(0,0,0,.3)}
-.strings{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.strings path{fill:none;stroke:#b8322a;stroke-width:2.4;stroke-linecap:round;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35));transition:opacity .2s,stroke-width .2s}
-.strings.dense path{opacity:.5}
-.tmap.hl path{opacity:.15}.tmap.hl path.on{opacity:1;stroke-width:3.4}
-.tmap.hl .tpin:not(.on),.tmap.hl .tcard:not(.on){opacity:.45}
-.tcard,.tpin{position:absolute;translate:-50% 0;rotate:var(--r);transform-origin:50% 0;transition:opacity .2s,transform .2s}  /* left/top = the pin: strings end there */
-.tcard{display:grid;align-content:center;width:13.4%;padding:10px 8px 8px;text-align:center;background:#fffdf4;color:#2b2118;border-top:6px solid #e8765c;box-shadow:0 8px 14px -8px rgba(0,0,0,.55);cursor:default}
-.tcard b{font:400 clamp(14px,1.25vw,19px)/1.05 "The Bold Font",sans-serif;letter-spacing:.03em}
-.tcard small{margin-top:4px;font-size:13px;color:#6b6052}
-.tpin{width:9.2%;padding:5px 5px 7px;background:#fff8e8;color:#2b2118;text-decoration:none;box-shadow:0 8px 12px -8px rgba(0,0,0,.6)}
-.tpin img{width:100%;aspect-ratio:9/16;object-fit:cover}
-.tpin span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin-top:5px;font-size:clamp(10px,.8vw,12px);line-height:1.2;font-weight:700}
-.tcard::before,.tpin::before{content:"";position:absolute;top:-6.5px;left:50%;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:#d6452f;box-shadow:0 2px 2px rgba(0,0,0,.35);z-index:1}
-.tpin:hover,.tpin:focus-visible,.tcard:hover,.tcard:focus-visible{transform:scale(1.08) rotate(calc(var(--r)*-1));z-index:2}
+.tmap2{position:relative;aspect-ratio:var(--ar);background:var(--corkbg);box-shadow:inset 0 0 40px rgba(0,0,0,.3)}
+.tmap2 svg{position:absolute;inset:0;width:100%;height:100%}
+.tmap2 path{fill:none;stroke:#b8322a;stroke-width:var(--sw);stroke-linecap:round;opacity:.7;transition:opacity .2s}
+.tmap2.hl path{opacity:.1}.tmap2.hl path.on{opacity:1}
+.topic{position:absolute;width:15.5%;padding:12px 8px 9px;translate:-50% 0;rotate:var(--r);display:grid;justify-items:center;text-align:center;background:#fffdf4;color:#2b2118;text-decoration:none;box-shadow:0 8px 14px -8px rgba(0,0,0,.6);transition:transform .2s,background .2s}
+.topic::before{content:"";position:absolute;top:-6px;left:50%;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:#d6452f;box-shadow:0 2px 2px rgba(0,0,0,.35)}
+.tf{display:flex;justify-content:center;height:clamp(60px,6vw,96px)}
+.tf img{height:100%;width:auto;aspect-ratio:9/16;object-fit:cover;margin:0 -7px;box-shadow:0 2px 5px rgba(0,0,0,.35)}
+.tf img:nth-child(1){rotate:-7deg}.tf img:nth-child(3){rotate:7deg}.tf img:nth-child(2){z-index:1}
+.topic b{margin-top:9px;font:400 clamp(15px,1.3vw,20px)/1.05 "The Bold Font",sans-serif;letter-spacing:.02em;text-transform:uppercase}
+.topic small{margin-top:3px;font-size:13px;color:#6b6052}
+.topic:hover,.topic:focus-visible{transform:scale(1.05);z-index:2}
+.topic.open{background:#5B3DB8;color:#fff}.topic.open small{color:#e6dcff}
+.drawer{margin-top:22px;scroll-margin:80px 0 24px;padding:20px 22px 22px;background:#fff8e8;color:#2b2118;box-shadow:0 14px 24px -16px rgba(0,0,0,.6)}
+.drawer h3{font-size:26px}.drawer .btn{margin-top:18px}
+.drawer ul{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.drawer li a{display:block;color:inherit;text-decoration:none}
+.drawer img{width:100%;height:auto;aspect-ratio:9/16;object-fit:cover}
+.drawer span{display:block;margin-top:6px;font-size:14px;line-height:1.25;font-weight:700}
 @media (prefers-color-scheme:dark){.tframe{background:#5a3a1e}}
 
 /* ---------- 7. Footer: the lab at night ---------- */
@@ -487,17 +490,18 @@ html:not(.js) .vbox video{display:none}
   .arch{display:block!important}
   .fan{height:300px;margin-top:20px}
   .fan img{width:130px}
-  /* topic map: the stacked list instead of the string board */
+  /* topic map: the cards in two columns, no string */
   #map{padding:70px 0 70px}
-  .tframe{display:none}
-  .tlist{display:grid;gap:26px;margin-top:26px}
-  .tlist h3{font-size:24px;padding-bottom:8px;border-bottom:3px solid #b8322a}
-  .tlist h3 small{font:600 13px/1 "Atkinson Hyperlegible Next",sans-serif;color:var(--muted);letter-spacing:0}
-  .tlist ul{list-style:none;margin:12px 0 0;padding:4px 2px 10px;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory}
-  .tlist li{flex:none;width:118px;scroll-snap-align:start}
-  .tlist a{display:block;padding:5px 5px 8px;background:#fff8e8;color:#2b2118;text-decoration:none;box-shadow:0 6px 10px -6px rgba(0,0,0,.5)}
-  .tlist img{width:100%;aspect-ratio:9/16;object-fit:cover}
-  .tlist span{display:block;margin-top:6px;font-size:12px;line-height:1.25;font-weight:700}
+  .tframe{padding:10px;margin-top:24px}
+  .tmap2{aspect-ratio:auto;display:grid;grid-template-columns:1fr 1fr;gap:18px 12px;padding:20px 12px 16px}
+  .tmap2 svg{display:none}
+  .topic{position:relative;left:auto!important;top:auto!important;width:auto;translate:none;padding:12px 6px 9px}
+  .tf{height:64px}.topic b{font-size:17px}
+  .topic:last-of-type:nth-of-type(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 6px)}
+  .drawer{padding:16px 14px 18px}
+  .drawer ul{display:flex;overflow-x:auto;gap:12px;scroll-snap-type:x mandatory;margin-right:-14px;padding-bottom:14px}
+  .drawer li{flex:none;width:118px;scroll-snap-align:start}
+  .drawer span{font-size:13px}
   /* night lab: frame the follow pins, the lamp and Whim; the chalk line floats in the dark above */
   #night{--sw:263vw;height:auto;min-height:0}
   #night .scene{position:relative;top:0;left:0;right:auto;translate:-62% 0!important;margin-top:120px}

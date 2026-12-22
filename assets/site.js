@@ -46,12 +46,12 @@
   if (grid) {
     var items = $$('li', grid).filter(function (li) { return !li.hidden; }), q = $('.search input'), chips = $$('.chip'), lane = '', count = $('.count'), empty = $('.empty');
     var more = $('.more'), limit = 48;  // shortcut: paging is client-side; fine into the hundreds of Shorts
-    chips.forEach(function (c) { var nEl = $('.n', c); if (nEl) nEl.textContent = '(' + items.filter(function (li) { return li.dataset.lane === c.dataset.lane; }).length + ')'; });
+    chips.forEach(function (c) { var nEl = $('.n', c); if (nEl) nEl.textContent = '(' + items.filter(function (li) { return li.dataset.lane.split(' ').indexOf(c.dataset.lane) >= 0; }).length + ')';  if (nEl && nEl.textContent === '(0)') c.hidden = true; });
     more.addEventListener('click', function () { limit += 48; apply(); });
     var apply = function () {
       var words = (q.value || '').toLowerCase().split(/\s+/).filter(Boolean), n = 0;
       items.forEach(function (li) {
-        var ok = (!lane || li.dataset.lane === lane) && words.every(function (w) { return li.dataset.q.indexOf(w) >= 0; });
+        var ok = (!lane || li.dataset.lane.split(' ').indexOf(lane) >= 0) && words.every(function (w) { return li.dataset.q.indexOf(w) >= 0; });
         if (ok) n++;
         li.hidden = !ok || n > limit;
       });
@@ -130,19 +130,22 @@
     });
   }
 
-  // Topic map: pointing at a card lights its red strings and everything they reach.
-  var tm = $('.tmap');
+  // Topic map: a topic card opens its drawer and lights its strings; pointing at a card lights them too.
+  var tm = $('.tmap2');
   if (tm) {
-    var paths = $$('path', tm), cards = $$('[data-n]', tm);
-    var light = function (n) {
-      tm.classList.toggle('hl', !!n);
-      var hit = {}; if (n) hit[n] = 1;
-      paths.forEach(function (p) { var on = !!n && (p.dataset.a === n || p.dataset.b === n); p.classList.toggle('on', on); if (on) { hit[p.dataset.a] = 1; hit[p.dataset.b] = 1; } });
-      cards.forEach(function (c) { c.classList.toggle('on', !!hit[c.dataset.n]); });
-    };
-    cards.forEach(function (c) {
-      c.addEventListener('mouseenter', function () { light(c.dataset.n); }); c.addEventListener('focus', function () { light(c.dataset.n); });
-      c.addEventListener('mouseleave', function () { light(null); }); c.addEventListener('blur', function () { light(null); });
+    var tps = $$('.topic', tm), tpaths = $$('path', tm), openT = '';
+    var lightT = function (n) { tm.classList.toggle('hl', !!n); tpaths.forEach(function (p) { p.classList.toggle('on', p.dataset.a === n || p.dataset.b === n); }); };
+    tps.forEach(function (c) {
+      c.setAttribute('role', 'button'); c.setAttribute('aria-expanded', 'false');
+      c.addEventListener('mouseenter', function () { lightT(c.dataset.t); }); c.addEventListener('mouseleave', function () { lightT(openT); });
+      c.addEventListener('click', function (e) {
+        if (e.metaKey || e.ctrlKey) return;
+        e.preventDefault(); openT = openT === c.dataset.t ? '' : c.dataset.t;
+        tps.forEach(function (x) { var on = x.dataset.t === openT; x.classList.toggle('open', on); x.setAttribute('aria-expanded', on); });
+        $$('.drawer').forEach(function (d) { d.hidden = d.id !== 't-' + openT; });
+        lightT(openT);
+        if (openT) document.getElementById('t-' + openT).scrollIntoView({ block: innerWidth < 700 ? 'start' : 'nearest', behavior: 'smooth' });
+      });
     });
   }
   // Phone menu: close it once a link is picked.
