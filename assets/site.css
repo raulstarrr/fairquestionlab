@@ -247,16 +247,29 @@ html:not(.js) .screen,html:not(.js) .yt,html:not(.js) .nowplaying{animation:none
 
 /* ---------- 6. Meet + ask ---------- */
 #meet{background:var(--paper) var(--grain);padding:110px 0}
-.duo{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:40px}
+.duo{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:40px}
 .card{overflow:hidden;animation-name:rise}
 .card video{width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:50% 78%;display:block;background:#e9b85a}
 .vbox{display:block;overflow:hidden}
+.card:nth-child(3) video{object-position:50% 12%}.card:nth-child(3) .vbox{background-position:center 12%}  /* Bramble: keep the hat in */
 .card:first-child video{transform:scale(1.1) translateX(-6%)}  /* Whim stands right of centre in his loop */
 .card>div{padding:20px 22px 24px}
 .card h3{font-size:30px;margin:0 0 8px}
 .card p{margin:0;color:var(--muted);font-size:16px}
-.askart{aspect-ratio:1;display:flex;align-items:flex-end;justify-content:center;background:url(paper-tile.webp) 0 0/300px,#efe3c8;padding:0!important;--u:.3px}
+.askart{aspect-ratio:1;display:flex;align-items:flex-end;justify-content:center;background:url(paper-tile.webp) 0 0/300px,#efe3c8;padding:0!important;--u:.225px}
 .askart .char{--ch:760;margin:0 -40px}.askart .fv{--ch:1100}
+
+/* ---------- 4b. The vote ---------- */
+#vote{padding:90px 0 96px;background:#5B3DB8;color:#fff8e8}
+#vote .kicker{color:#FFD54A}
+.ballot{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:30px}
+.opt{position:relative;overflow:hidden;min-height:132px;padding:20px 22px;border:0;border-radius:3px;background:#fff8e8;color:#2b2118;text-align:left;font:inherit;cursor:pointer;rotate:var(--r);box-shadow:0 14px 22px -12px rgba(0,0,0,.6);transition:transform .2s}
+.opt:hover{transform:translateY(-4px)}
+.opt b{position:relative;display:block;font:400 24px/1.1 "The Bold Font",sans-serif}
+.opt .pc{position:relative;display:block;margin-top:10px;font-weight:700;font-size:17px}
+.opt .fill{position:absolute;inset:0 auto 0 0;width:0;background:#FFD54A;transition:width .7s ease-out}
+.voted .opt{cursor:default;transform:none}.voted .opt.mine .pc::after{content:" · your vote"}
+.vnote{margin:24px 0 0;font-size:17px}
 
 /* ---------- 5b. Topic map: red string between Shorts that share science ---------- */
 #map{padding:100px 0 110px;background:var(--paper) var(--grain)}
@@ -366,6 +379,12 @@ html:not(.js) .screen,html:not(.js) .yt,html:not(.js) .nowplaying{animation:none
 .cards a{color:#5B3DB8}
 .oops{margin:30px 0 0;padding:14px 18px;background:#ffe36b;color:#2b2118;rotate:.6deg;display:inline-block;box-shadow:0 6px 10px -6px rgba(0,0,0,.4)}
 .oops a{color:inherit;font-weight:700}
+.wnext{margin-top:44px}
+.wnext ul{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.wnext a{display:block;height:100%;padding:8px 8px 12px;background:#fff8e8;color:#2b2118;text-decoration:none;box-shadow:0 8px 16px -10px rgba(0,0,0,.5);transition:transform .2s}
+.wnext a:hover{transform:translateY(-3px)}
+.wnext img{width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;display:block}
+.wnext b{display:block;margin-top:9px;font-size:15px;line-height:1.25}
 .prevnext{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:40px}
 .pn{display:flex;gap:14px;align-items:center;padding:10px;background:#fff8e8;color:#2b2118;text-decoration:none;box-shadow:0 8px 16px -10px rgba(0,0,0,.5);transition:transform .2s}
 .pn:hover{transform:translateY(-3px)}
@@ -490,6 +509,10 @@ html:not(.js) .vbox video{display:none}
   .arch{display:block!important}
   .fan{height:300px;margin-top:20px}
   .fan img{width:130px}
+  #vote{padding:64px 0 70px}
+  .ballot{grid-template-columns:1fr;gap:14px}
+  .opt{min-height:84px;padding:16px 18px}.opt b{font-size:21px}
+  .wnext ul{gap:10px}.wnext a{padding:5px 5px 9px}.wnext b{font-size:13px}
   /* topic map: the cards in two columns, no string */
   #map{padding:70px 0 70px}
   .tframe{padding:10px;margin-top:24px}
@@ -533,7 +556,7 @@ html:not(.js) .vbox video{display:none}
   .tlist section{min-width:0}
 }
 @media (max-width:900px) and (min-width:600px) and (orientation:landscape){
-  .duo{grid-template-columns:repeat(3,1fr)}
+  .duo{grid-template-columns:repeat(2,1fr)}.askart{--u:.3px}
 }
 
 /* 10 Nov (owner, live feedback): "click a card" notes, the phone board (6 small polaroids + See all), phone hero and menu */

@@ -130,6 +130,31 @@
     });
   }
 
+  // The vote: one per browser. Counts live at a free public counter; without it the ballot stays hidden.
+  var vs = $('#vote');
+  if (vs && window.fetch) {
+    var api = 'https://abacus.jasoncameron.dev/', vid = vs.dataset.vote, opts = $$('.opt', vs), vn = $('.vnote', vs), mine = null;
+    var preview = !!document.documentElement.dataset.now || !/fairquestionlab\.com$/.test(location.hostname), ns = preview ? 'fairquestionlab-preview/' : 'fairquestionlab/';
+    try { mine = localStorage.getItem(vid); } catch (e) {}
+    var ask = function (verb, k) { return fetch(api + verb + '/' + ns + vid + '-' + k).then(function (r) { if (r.status === 404) return { value: 0 }; if (!r.ok) throw r; return r.json(); }).then(function (d) { return d.value || 0; }); };
+    var counts = function () { return Promise.all(opts.map(function (o) { return ask('get', o.dataset.k); })); };
+    var show = function (ns_) {
+      var sum = ns_.reduce(function (a, b) { return a + b; }, 0) || 1;
+      vs.classList.add('voted');
+      opts.forEach(function (o, i) { var p = Math.round(ns_[i] / sum * 100); $('.fill', o).style.width = p + '%'; $('.pc', o).textContent = p + '%'; o.classList.toggle('mine', o.dataset.k === mine); });
+      vn.textContent = sum + (sum === 1 ? ' vote' : ' votes') + ' so far. The winner becomes a Short.';
+    };
+    counts().then(function (c) { vs.hidden = false; if (mine) show(c); }).catch(function () {});
+    var busy = false;
+    opts.forEach(function (o) {
+      o.addEventListener('click', function () {
+        if (mine || busy) return;
+        busy = true;
+        ask('hit', o.dataset.k).then(function () { mine = o.dataset.k; try { localStorage.setItem(vid, mine); } catch (e) {} return counts(); }).then(show)
+          .catch(function () { vn.textContent = mine ? 'Your vote is in.' : 'That did not go through. Try again in a moment.'; }).then(function () { busy = false; });
+      });
+    });
+  }
   // Topic map: a topic card opens its drawer and lights its strings; pointing at a card lights them too.
   var tm = $('.tmap2');
   if (tm) {
